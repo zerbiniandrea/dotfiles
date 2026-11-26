@@ -8,6 +8,9 @@ set -euo pipefail
 
 TARGET_MIB=9.5 # stay safely under Discord's 10 MB cap
 AUDIO_KBPS=96
+# Slower presets pack noticeably better quality into a starved bitrate
+# (fewer blocks on fast motion); override with PRESET=medium for speed.
+PRESET="${PRESET:-veryslow}"
 
 audio=0
 if [[ "${1:-}" == -a ]]; then
@@ -25,6 +28,15 @@ out="${2:-${in%.*}-discord.mp4}"
 if ((audio)); then
 	acopy=(-c:a copy)
 	aenc=(-c:a aac -b:a "${AUDIO_KBPS}k")
+	# AAC at <= 128 kb/s is already Discord-friendly and small: copy it as-is
+	# (no generation loss) and budget its real bitrate instead of AUDIO_KBPS.
+	# bit_rate is N/A in some containers (e.g. mkv) — then just re-encode.
+	IFS=, read -r acodec abps < <(ffprobe -v error -select_streams a:0 \
+		-show_entries stream=codec_name,bit_rate -of csv=p=0 "$in") || true
+	if [[ "${acodec:-}" == aac && "${abps:-}" =~ ^[0-9]+$ ]] && ((abps <= 128000)); then
+		aenc=(-c:a copy)
+		AUDIO_KBPS=$(((abps + 999) / 1000))
+	fi
 else
 	acopy=(-an)
 	aenc=(-an)
@@ -33,7 +45,11 @@ fi
 target_bytes="$(awk -v m="$TARGET_MIB" 'BEGIN { printf "%d", m * 1024 * 1024 }')"
 in_bytes="$(stat -c %s "$in")"
 
-if ((in_bytes <= target_bytes)); then
+# Discord only plays 8-bit 4:2:0 H.264 everywhere; 10-bit / HEVC / 4:4:4
+# sources must be re-encoded even if they already fit.
+vinfo="$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt -of csv=p=0 "$in")"
+
+if ((in_bytes <= target_bytes)) && [[ "$vinfo" == h264,yuv420p ]]; then
 	# Already under the cap — just remux (stripping audio unless -a), no quality loss.
 	ffmpeg -y -i "$in" -c:v copy "${acopy[@]}" -movflags +faststart "$out"
 	mode="copied"
@@ -62,10 +78,10 @@ else
 	passlog="$(mktemp -u)"
 	for attempt in 1 2 3; do
 		ffmpeg -y -i "$in" "${vf[@]}" -c:v libx264 -b:v "${bitrate}k" \
-			-maxrate "${maxrate}k" -bufsize "${maxrate}k" -preset medium \
+			-maxrate "${maxrate}k" -bufsize "${maxrate}k" -preset "$PRESET" -pix_fmt yuv420p \
 			-passlogfile "$passlog" -pass 1 -an -f null /dev/null
 		ffmpeg -y -i "$in" "${vf[@]}" -c:v libx264 -b:v "${bitrate}k" \
-			-maxrate "${maxrate}k" -bufsize "${maxrate}k" -preset medium \
+			-maxrate "${maxrate}k" -bufsize "${maxrate}k" -preset "$PRESET" -pix_fmt yuv420p \
 			-passlogfile "$passlog" -pass 2 "${aenc[@]}" -movflags +faststart "$out"
 		out_bytes="$(stat -c %s "$out")"
 		((out_bytes <= target_bytes)) && break

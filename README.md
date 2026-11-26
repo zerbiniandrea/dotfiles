@@ -29,7 +29,7 @@ sudo pacman -S \
   sddm qt6-virtualkeyboard \
   ttf-jetbrains-mono-nerd \
   noctalia \
-  wf-recorder # screen recording
+  xorg-xrdb
 
 # Optional deps of xdg-desktop-portal-hyprland (screenshot portal)
 sudo pacman -S --asdeps grim slurp

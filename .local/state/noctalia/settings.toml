@@ -1,4 +1,4 @@
-config_version = 16
+config_version = 20
 
 [audio]
 enable_sounds = false
@@ -89,6 +89,8 @@ widget_order = [ "lockscreen-login-box@DP-1" ]
         show_keyboard_layout = true
         show_login_button = true
         show_media = true
+        show_media_controls = true
+        show_password_reveal = true
         show_session_buttons = true
         show_unlock_hint = true
         show_weather = true
@@ -120,6 +122,7 @@ position = "bottom_center"
 audio_source = "none"
 frame_rate = 30
 hide_inactive = true
+region_indicator = false
 video_qp = 28
 
 [plugins]
