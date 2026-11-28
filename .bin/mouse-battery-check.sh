@@ -15,7 +15,11 @@ battery=""
 status=""
 fallback_battery=""
 fallback_status=""
+charging=0
 
+# The same mouse can expose several hidpp_battery_* entries at once (e.g. a
+# stale wireless one with status "Unknown" plus the wired one while plugged
+# in), so check them all: if any reports Charging/Full, it's charging.
 for dev in /sys/class/power_supply/hidpp_battery_*; do
     [[ -e "$dev/capacity" ]] || continue
     cap=$(<"$dev/capacity")
@@ -29,15 +33,18 @@ for dev in /sys/class/power_supply/hidpp_battery_*; do
     fi
 
     if [[ "$model" == *"$MODEL_MATCH"* ]]; then
-        battery="$cap"
-        status="$stat"
-        break
+        [[ "$stat" == "Charging" || "$stat" == "Full" ]] && charging=1
+        if [[ -z "$battery" ]]; then
+            battery="$cap"
+            status="$stat"
+        fi
     fi
 done
 
 if [[ -z "$battery" ]]; then
     battery="$fallback_battery"
     status="$fallback_status"
+    [[ "$status" == "Charging" || "$status" == "Full" ]] && charging=1
 fi
 
 if [[ -z "$battery" ]]; then
@@ -45,7 +52,7 @@ if [[ -z "$battery" ]]; then
 fi
 
 # Don't nag while it's charging or topped off.
-if [[ "$status" == "Charging" || "$status" == "Full" ]]; then
+if (( charging )); then
     exit 0
 fi
 
