@@ -126,9 +126,13 @@ After deploying, enable the user timers:
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now mouse-battery-check.timer  # Mouse low battery notifications
-systemctl --user enable --now keepass-backup.timer       # Daily KeePass backup
-systemctl --user enable --now wtf-backup.timer           # Daily WTF backup
+systemctl --user enable --now backup@keepass.timer       # Daily KeePass backup
+systemctl --user enable --now backup@wow.timer           # Daily WoW WTF backup
 ```
+
+KeePass on Drive (`gdrive:Backups/KeePass`): `Current/` is the daily mirror,
+`Archive/YYYYMMDD/` holds what each run replaced (kept a year), `Pinned/` holds
+manual snapshots that are never rotated — take one with `backup.sh keepass-pin`.
 
 ### OOM Handling (SysRq + earlyoom)
 
