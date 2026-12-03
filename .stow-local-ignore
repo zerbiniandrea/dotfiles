@@ -17,5 +17,8 @@ _darcs
 ^/LICENSE.*
 ^/COPYING
 
-# Not home dotfiles — installed into /etc manually (see README).
+# Not home dotfiles — applied by system/apply.sh (see README).
 ^/system
+
+# This repo's own Claude Code settings, not ~/.claude.
+^/\.claude

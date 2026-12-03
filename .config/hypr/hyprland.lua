@@ -385,4 +385,12 @@ hl.window_rule({ match = { workspace = "10" }, scrolling_width = 1.0, render_unf
 hl.window_rule({ match = { title = "^(World of Warcraft)$" }, suppress_event = "fullscreen", fullscreen = true })
 
 -- For Noctalia Color templates (border/group colors, generated into noctalia.lua)
+-- pcall: noctalia.lua is gitignored and only exists after Noctalia renders its
+-- templates once, so a fresh install would otherwise start with a config error.
+local ok, noctalia = pcall(require, "noctalia")
+if ok then
+	noctalia.apply_theme()
+end
+
+-- For Noctalia Color templates
 require("noctalia").apply_theme()
