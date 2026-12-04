@@ -1,0 +1,16 @@
+description = "Daily cloud backups (backup@ timers) and syncthing"
+
+[packages]
+pacman = [
+  "rclone", "syncthing",
+  "libnotify",   # notify-failure@ on a failed run
+]
+
+[files]
+track = ["~/.bin/backup.sh"]
+
+# Unit files in units/user/: backup@.service runs ~/.bin/backup.sh <instance>,
+# backup@.timer fires daily at 16:00 (catches up if off), notify-failure@ is its
+# OnFailure= desktop alert.
+[units]
+user = ["syncthing.service", "backup@keepass.timer", "backup@wow.timer"]

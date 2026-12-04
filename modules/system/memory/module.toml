@@ -1,0 +1,21 @@
+description = "Don't freeze when RAM runs out: zram swap, earlyoom, SysRq as last resort (frozen anyway: Alt+SysRq+F forces the OOM killer, Alt+SysRq+H tests SysRq)"
+
+[packages]
+pacman = [
+  "zram-generator",   # compressed swap in RAM instead of a swap partition
+  "earlyoom",         # kills the biggest process before the kernel thrashes the desktop
+]
+
+[files]
+track = [
+  "/etc/systemd/zram-generator.conf",
+  "/etc/sysctl.d/99-vm-zram-parameters.conf",
+  "/etc/default/earlyoom",
+  "/etc/sysctl.d/99-sysrq.conf",   # REISUB when the desktop is frozen
+]
+
+[units]
+system = ["earlyoom.service"]
+
+[steps]
+system = { script = "reload.sh" }

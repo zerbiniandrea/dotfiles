@@ -1,0 +1,5 @@
+description = "Compilers and dev tools"
+
+[packages]
+pacman = ["go", "rust", "clang", "cmake", "python-pipx", "github-cli"]
+aur = ["visual-studio-code-bin"]

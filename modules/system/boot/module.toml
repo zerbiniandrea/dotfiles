@@ -1,0 +1,10 @@
+description = "Kernels, firmware, bootloader tools, basic CLI every install needs"
+
+[packages]
+pacman = [
+  "base", "base-devel", "linux", "linux-lts", "linux-headers", "linux-firmware",
+  "amd-ucode", "efibootmgr", "man-db", "openssh", "unzip", "wget", "rsync", "git",
+]
+
+[units]
+system = ["fstrim.timer", "systemd-timesyncd.service"]

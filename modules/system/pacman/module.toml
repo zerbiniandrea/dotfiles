@@ -1,0 +1,21 @@
+description = "pacman/makepkg tweaks"
+
+[packages]
+pacman = ["pacman-contrib"]   # pacdiff, paccache
+
+[files]
+# No -debug split packages for AUR builds: wasted space and build time.
+track = ["/etc/makepkg.conf.d/nodebug.conf"]
+
+[steps]
+# One-line edits to a package-owned file, done with sed so pacman's own changes
+# to pacman.conf keep flowing in. Color: readable output. multilib: Steam, Wine,
+# lib32 Vulkan — must be on before packages install (graphics needs lib32-*).
+# -Sy only when multilib was just enabled (otherwise it'd be a partial upgrade).
+prepare = """
+sudo sed -i 's/^#Color$/Color/' /etc/pacman.conf
+if grep -q '^#\\[multilib\\]$' /etc/pacman.conf; then
+    sudo sed -i '/^#\\[multilib\\]$/{s/^#//;n;s/^#//}' /etc/pacman.conf
+    sudo pacman -Sy
+fi
+"""

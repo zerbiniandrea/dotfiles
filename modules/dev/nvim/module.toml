@@ -1,0 +1,16 @@
+description = "Editor"
+
+[packages]
+pacman = [
+  "neovim",
+  "fnm",                       # node for Mason and markdown-preview
+  "ripgrep", "fd",             # snacks pickers
+  "wl-clipboard",              # clipboard=unnamedplus
+  "ttf-jetbrains-mono-nerd",   # icons
+  "tree-sitter-cli",           # nvim-treesitter builds parsers with it
+  "stylua", "lua-language-server",
+]
+
+[files]
+track = ["~/.config/nvim"]
+generated = ["~/.config/nvim/lazy-lock.json"]   # lazy.nvim writes it on every update

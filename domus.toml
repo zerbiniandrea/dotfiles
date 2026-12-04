@@ -1,0 +1,9 @@
+# Settings for this machine (`domus guide` has the reference).
+# Every module under modules/ is enabled unless its module.toml says
+# `disabled = true`; folders only organise.
+
+# Builds and installs `[packages] aur` (built from the AUR itself if missing).
+aur_helper = "paru"
+
+# The tool for `domus merge`: edit the repo copy next to the live file.
+merge = "nvim -d {live} {repo}"

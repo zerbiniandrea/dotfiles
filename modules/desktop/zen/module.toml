@@ -1,0 +1,8 @@
+description = "Browser"
+requires = ["flatpak"]
+
+[packages]
+flatpak = ["app.zen_browser.zen"]
+
+[files]
+track = ["~/.local/share/flatpak/overrides/app.zen_browser.zen"]

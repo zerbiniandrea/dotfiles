@@ -1,0 +1,17 @@
+description = "Shell: bar, notifications, launcher, theming of hypr/rofi/hyprlock/kitty/tmux/sddm"
+# Templates render into these modules' folders, and into sddm's theme dir (cloned by its step).
+# Needs a running Hyprland: the step checks (hyprland requires noctalia, not the reverse).
+after = ["apps", "sddm"]
+
+[packages]
+pacman = [
+  "noctalia",
+  "ddcutil", "power-profiles-daemon", "upower",   # brightness / power profile / battery widgets
+  "gpu-screen-recorder",                          # screen_recorder plugin
+]
+
+[files]
+track = ["~/.config/noctalia", "~/.local/state/noctalia/settings.toml"]   # settings.toml: the GUI writes it, expect live changes
+
+[steps]
+session = { script = "templates.sh" }

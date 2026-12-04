@@ -1,0 +1,21 @@
+description = "Terminal environment: zsh (fish as an alternative), prompt, tmux, CLI tools, helper scripts"
+# fnm is used if present (.shell_integrations checks); nvim brings it.
+
+[packages]
+pacman = [
+  "zsh", "zsh-completions", "starship", "fastfetch", "tmux",
+  "bat", "btop", "fd", "fzf", "jq", "ripgrep", "direnv",
+  "wl-clipboard",   # aliases pipe to wl-copy
+  "fish",
+  "ffmpeg",         # discord-compress.sh
+]
+
+[files]
+track = [
+  "~/.zshrc", "~/.bashrc", "~/.shell_aliases", "~/.shell_exports", "~/.shell_integrations",
+  "~/.tmux.conf",   # colors from noctalia's tmux theme when present
+  "~/.config/starship.toml", "~/.config/fastfetch",
+  "~/.config/fish",
+  "~/.config/scripts",   # helpers like discord-compress.sh
+]
+generated = ["~/.config/fish/fish_variables"]   # fish writes it itself

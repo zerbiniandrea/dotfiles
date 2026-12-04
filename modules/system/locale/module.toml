@@ -1,0 +1,7 @@
+description = "en_US messages, en_GB dates (Monday first, 24h), it_IT for the rest; picked by ~/.config/locale.conf"
+
+[files]
+track = ["~/.config/locale.conf"]
+
+[steps]
+system = { script = "locales.sh" }

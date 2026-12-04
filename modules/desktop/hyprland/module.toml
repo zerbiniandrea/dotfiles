@@ -1,0 +1,40 @@
+description = "The desktop: compositor, lock/idle, binds, and what makes apps look right on it"
+# hyprland.lua loads noctalia's Lua module and its rendered files.
+requires = ["noctalia"]
+# Binds also launch kitty, rofi, nautilus, discord, spotify (the apps module):
+# without them the bind just does nothing.
+
+[packages]
+pacman = [
+  "hyprland", "hypridle", "hyprlock", "hyprpicker", "hyprsunset",
+  "xdg-desktop-portal-hyprland",
+  "brightnessctl", "playerctl", "grim", "slurp",
+  "wireplumber",                     # wpctl volume/mute binds
+  "wl-clipboard", "wl-clip-persist", # clipboard binds, persist after the app closes
+  "libnotify",                       # notify-send after reload
+  # Fonts for every app. noto-fonts stays explicit: on a fresh install pacman
+  # otherwise asks which package should provide ttf-font (default: gnu-free-fonts).
+  "noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "noto-fonts-extra",
+  # GTK/Qt apps on Wayland
+  "xdg-desktop-portal-gtk",   # dark mode + GTK file picker; explicit so it never depends on nautilus
+  "qt5-wayland", "qt6-wayland",
+  "xorg-xrdb",                # .Xresources Xft.dpi for XWayland apps (Steam/Spotify scaling)
+]
+
+[files]
+track = [
+  "~/.config/hypr",
+  "~/.config/gtk-3.0/settings.ini",   # dark GTK3 dialogs
+  "~/.Xresources",
+]
+# Rendered by noctalia's templates.
+generated = ["~/.config/hypr/noctalia.lua", "~/.config/hypr/hyprtoolkit.conf", "~/.config/hypr/hyprlock-colors.conf"]
+
+[steps]
+# prefer-dark: portal signal for dark Zen/Firefox content + devtools.
+# Adwaita: GTK3 dialogs (file picker); dark via gtk-3.0/settings.ini.
+# Not "Adwaita-dark": no such theme on disk. Portal needs hyprland-session.target.
+session = """
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita'
+"""

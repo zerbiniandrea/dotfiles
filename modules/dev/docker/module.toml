@@ -1,0 +1,20 @@
+description = "Rootless docker (2026-09): no root-owned files in projects, no docker group = root"
+
+[packages]
+pacman = [
+  "docker", "docker-compose",   # CLI only; the daemon runs as the user
+]
+aur = ["docker-rootless-extras"]
+
+[units]
+user = ["docker.socket"]
+
+[steps]
+system = { script = "rootless.sh" }
+# Point the CLI (and GUI apps like VS Code) at the user daemon, as upstream's
+# dockerd-rootless-setuptool.sh does; DOCKER_HOST would only reach shells.
+session = """
+docker context inspect rootless >/dev/null 2>&1 || \
+    docker context create rootless --docker "host=unix://$XDG_RUNTIME_DIR/docker.sock" >/dev/null
+[ "$(docker context show)" = rootless ] || docker context use rootless
+"""

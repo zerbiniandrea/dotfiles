@@ -1,0 +1,22 @@
+description = "Everyday apps, with their configs where they have one"
+
+[packages]
+pacman = [
+  "kitty", "ttf-jetbrains-mono-nerd",   # terminal; font_family in kitty.conf
+  "rofi",                               # launcher and pickers
+  "nautilus", "ffmpegthumbnailer",      # file manager (hyprland's fileManager), video thumbnails
+  "mpv",                                # video
+  "imv",                                # images
+  "keepassxc", "age", "gocryptfs",      # passwords, encryption by hand
+  "fuse2",                              # AppImages
+  "discord", "spotify-launcher",        # autostarted by hyprland.lua
+]
+
+[files]
+track = [
+  # Only kitty.conf: current-theme.conf links to themes/noctalia.conf, rendered by noctalia.
+  "~/.config/kitty/kitty.conf",
+  "~/.config/rofi",
+  "~/.config/mpv",
+]
+generated = ["~/.config/rofi/theme.rasi"]   # rendered by noctalia

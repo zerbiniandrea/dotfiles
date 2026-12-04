@@ -1,0 +1,13 @@
+description = "Login screen, themed by noctalia"
+
+[packages]
+pacman = ["sddm", "qt6-virtualkeyboard"]
+
+[files]
+track = ["/etc/sddm.conf.d/theme.conf", "/etc/sddm.conf.d/virtualkbd.conf"]
+
+[units]
+system = ["sddm.service"]
+
+[steps]
+system = { script = "theme.sh" }

@@ -1,0 +1,13 @@
+description = "Flatpak with the flathub remote, per user"
+
+[packages]
+pacman = ["flatpak"]
+flatpak = ["com.github.tchx84.Flatseal"]
+
+[steps]
+# The remote must exist before flatpak packages install, so flatpak itself is
+# installed here too on a fresh system.
+prepare = """
+command -v flatpak >/dev/null || sudo pacman -S --needed --noconfirm flatpak
+flatpak remote-add --if-not-exists --user flathub /usr/share/flatpak/remotes.d/flathub.flatpakrepo
+"""

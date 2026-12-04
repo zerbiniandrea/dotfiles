@@ -1,0 +1,19 @@
+description = "Network, Bluetooth and sound"
+
+[packages]
+pacman = [
+  "networkmanager",                 # with systemd-resolved; networkd off
+  "bluez", "bluez-utils",           # headphones and controllers
+  "pipewire-alsa", "pipewire-jack", "pipewire-pulse", "wireplumber", "gst-plugin-pipewire",
+]
+
+[units]
+system = ["NetworkManager.service", "systemd-resolved.service", "bluetooth.service"]
+
+[steps]
+# archinstall can leave systemd-networkd enabled; it fights NetworkManager.
+system = """
+for u in systemd-networkd.service systemd-networkd.socket systemd-network-generator.service; do
+    if systemctl is-enabled -q "$u" 2>/dev/null; then sudo systemctl disable --now "$u"; fi
+done
+"""
