@@ -55,6 +55,8 @@ bindkey '^x^e' edit-command-line
 # Shell integrations
 eval "$(fzf --zsh)"
 eval "$(starship init zsh)"
+# zoxide as cd: "cd foo" jumps to best-ranked match when ./foo does not exist (2026-12-04)
+eval "$(zoxide init zsh --cmd cd)"
 
 # Autosuggestion: history first, completion as fallback for stale paths
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)

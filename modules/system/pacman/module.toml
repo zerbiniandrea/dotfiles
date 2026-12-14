@@ -13,7 +13,7 @@ track = ["/etc/makepkg.conf.d/nodebug.conf"]
 # lib32 Vulkan — must be on before packages install (graphics needs lib32-*).
 # -Sy only when multilib was just enabled (otherwise it'd be a partial upgrade).
 prepare = """
-sudo sed -i 's/^#Color$/Color/' /etc/pacman.conf
+grep -q '^Color$' /etc/pacman.conf || sudo sed -i 's/^#Color$/Color/' /etc/pacman.conf
 if grep -q '^#\\[multilib\\]$' /etc/pacman.conf; then
     sudo sed -i '/^#\\[multilib\\]$/{s/^#//;n;s/^#//}' /etc/pacman.conf
     sudo pacman -Sy

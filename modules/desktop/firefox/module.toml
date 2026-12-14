@@ -1,0 +1,14 @@
+description = "Firefox: one profile, Work container, Zen-style look (userChrome.css) in Kanagawa Dragon colors"
+
+[packages]
+pacman = ["firefox"]
+
+# The profile folder has a random name (e.g. 5w8l1dzu.default-release).
+[tokens]
+profile = { glob = "~/.config/mozilla/firefox/*.default-release" }
+
+[files]
+track = [
+  "~/.config/mozilla/firefox/{profile}/user.js",
+  "~/.config/mozilla/firefox/{profile}/chrome/userChrome.css",
+]

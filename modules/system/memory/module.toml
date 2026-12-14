@@ -18,4 +18,5 @@ track = [
 system = ["earlyoom.service"]
 
 [steps]
-system = { script = "reload.sh" }
+prepare = { script = "zswap.sh" }
+system = { script = "reload.sh", on_change = true }   # only when a file above changed

@@ -1,0 +1,184 @@
+/* Zen-style look on Firefox 161 (Nova design). Mostly variable overrides;
+   tweak the three knobs below. */
+:root {
+  --my-radius: 10px;   /* tabs, url bar, page card */
+  --my-tile-radius: 12px; /* pinned tiles */
+  --my-gap: 8px;       /* space around the page card */
+  --my-tiles-up: 5px;  /* pinned tiles moved up by this, to line up with the page card's top (measured) */
+  --my-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); /* page card shadow */
+}
+
+/* --- Page as a floating rounded card ----------------------------------- */
+#tabbrowser-tabbox {
+  margin: 0 var(--my-gap) var(--my-gap) 0 !important; /* sidebar already gives the left gap */
+}
+#tabbrowser-tabpanels > :not(.split-view-panel) .browserContainer {
+  --content-area-start-radius: var(--my-radius) !important;
+  border: none !important; /* no outline: the shadow separates it (a 1px border read as a light edge) */
+  border-radius: var(--my-radius) !important;
+  overflow: clip !important;
+  box-shadow: var(--my-shadow) !important;
+}
+/* The card's parents clip their overflow, which would cut the shadow off:
+   let them draw into the gap. */
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels {
+  overflow-clip-margin: var(--my-gap) !important;
+}
+
+/* --- Tabs: rounded rectangles ------------------------------------------ */
+#tabbrowser-tabs {
+  --tab-border-radius: var(--my-radius) !important;
+}
+/* Taller regular tabs in the vertical list (default 32-36px). */
+#tabbrowser-tabs[orient="vertical"] > #tabbrowser-arrowscrollbox {
+  --tab-min-height: 40px !important;
+  --tab-height-with-margin-padding: calc(var(--tab-padding-block-start) + var(--tab-padding-block-end) + var(--tab-min-height) + 2 * var(--tab-margin-block)) !important;
+}
+
+/* --- Pinned tabs: Zen-style tiles, 3 per row --------------------------- */
+#tabbrowser-tabs[expanded] > #pinned-tabs-container[orient="vertical"] {
+  margin-block-start: calc(-1 * var(--my-tiles-up)) !important;
+  /* Firefox's grid is repeat(auto-fit, minmax(var(--tab-pinned-min-width), auto))
+     inside a shadow part we can't restyle, but the variable is inherited into it. */
+  --tab-pinned-min-width: 30% !important; /* 3 per row (6 pins = 2 full rows) */
+  --tab-min-height: 56px !important; /* taller so 3-per-row tiles look less wide */
+  --tab-height-with-margin-padding: calc(var(--tab-padding-block-start) + var(--tab-padding-block-end) + var(--tab-min-height) + 2 * var(--tab-margin-block)) !important;
+  --tab-border-radius: var(--my-tile-radius) !important;
+}
+
+/* --- URL bar: rounded rectangle instead of pill ------------------------ */
+:root {
+  --urlbar-border-radius: var(--my-radius) !important;
+}
+
+/* --- Colors: Kanagawa Dragon (same palette as noctalia/kitty) -----------
+   Overrides the theme variables, so it wins over any active theme. */
+:root {
+  --k-chrome: #181616;  --k-surface: #282727;  --k-page: #0d0c0c;
+  --k-text: #c5c9c5;    --k-muted: #9e9b93;    --k-accent: #8a9a7b;
+  --k-border: #393836;
+  --k-selected: rgba(255, 255, 255, 0.2); /* Zen's selected wash */
+
+  --lwt-accent-color: var(--k-chrome) !important;            /* window frame */
+  --lwt-accent-color-inactive: var(--k-chrome) !important;
+  --lwt-text-color: var(--k-text) !important;
+  --toolbox-background-color: var(--k-chrome) !important;
+  --toolbar-background-color: var(--k-chrome) !important;
+  --toolbar-text-color: var(--k-text) !important;
+  --toolbar-field-background-color: var(--k-surface) !important;
+  --toolbar-field-background-color-focus: var(--k-surface) !important;
+  --toolbar-field-text-color: var(--k-text) !important;
+  --toolbar-field-text-color-focus: var(--k-text) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-border-color-focus: var(--k-accent) !important;
+  --toolbarbutton-icon-fill: var(--k-text) !important;
+  --toolbarbutton-icon-fill-attention: var(--k-accent) !important;
+  --toolbarbutton-background-color-hover: var(--k-surface) !important;
+  --toolbarbutton-background-color-active: var(--k-border) !important;
+  --tab-background-color-selected: var(--k-selected) !important;
+  --tab-text-color-selected: #f2f0ea !important; /* brighter than --k-text: the grey fg looked washed out on the white wash (Zen uses near-white) */
+  --lwt-tab-line-color: var(--k-accent) !important;
+  --tab-icon-fill-loading: var(--k-accent) !important;
+  --sidebar-background-color: var(--k-chrome) !important;
+  --sidebar-text-color: var(--k-text) !important;
+  --sidebar-border-color: var(--k-border) !important;
+  --chrome-content-separator-color: var(--k-border) !important; /* page card border */
+  --tabpanel-background-color: var(--k-page) !important;
+  --panel-background-color: var(--k-surface) !important;
+  --panel-text-color: var(--k-text) !important;
+  --panel-border-color: var(--k-border) !important;
+  --urlbarview-background-color-selected: var(--k-accent) !important;
+  --urlbarview-text-color-selected: var(--k-chrome) !important;
+  --focus-outline-color: var(--k-accent) !important;
+}
+
+/* --- URL bar ------------------------------------------------------------
+   (Centering removed 2026-12-10: buggy in some layouts; position it with
+   flexible spaces in Customize Toolbar instead.) */
+/* Lighter, like the pinned tiles, with the same corners. */
+#urlbar {
+  --urlbar-background-color: var(--k-surface) !important;
+  --urlbar-background-color-focus: var(--k-surface) !important;
+  --urlbar-border-radius: var(--my-radius) !important;
+}
+
+/* Breathing room above and below the toolbar, so the bar doesn't sit on the page. */
+#nav-bar {
+  padding-block: 6px !important;
+}
+
+/* --- Container tabs --------------------------------------------------
+   --identity-color is the container's color (Work = orange).
+   Firefox's small line on top is replaced by:
+   - regular tabs: a short pill on the left edge;
+   - pinned tiles: a short pill at the bottom. */
+.tabbrowser-tab[usercontextid] .tab-context-line {
+  display: none !important;
+}
+/* Regular Work tabs: a short pill hugging the left edge, with a faint glow,
+   and the favicon nudged right so the two don't touch. */
+.tabbrowser-tab[usercontextid]:not([pinned]) > .tab-stack > .tab-background {
+  position: relative !important;
+}
+.tabbrowser-tab[usercontextid]:not([pinned]) > .tab-stack > .tab-background::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 0 !important;
+  inset-block: 30% !important;
+  width: 3px !important;
+  border-radius: 0 3px 3px 0 !important;
+  background-color: var(--identity-color) !important;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--identity-color) 60%, transparent) !important;
+}
+.tabbrowser-tab[usercontextid]:not([pinned]) .tab-content {
+  padding-inline-start: calc(var(--tab-padding-inline) + 4px) !important;
+}
+/* Pinned Work tiles: normal tile background (a tint went grey/lavender with
+   purple) plus a short pill at the bottom, matching the regular tabs' pill. */
+#pinned-tabs-container .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background {
+  position: relative !important;
+}
+#pinned-tabs-container .tabbrowser-tab[usercontextid]:not(:hover, [selected], [visuallyselected], [multiselected]) > .tab-stack > .tab-background {
+  background-color: var(--k-surface) !important;
+}
+#pinned-tabs-container .tabbrowser-tab[usercontextid] > .tab-stack > .tab-background::before {
+  content: "" !important;
+  position: absolute !important;
+  inset-block-end: 0 !important;
+  inset-inline: 35% !important;
+  height: 3px !important;
+  border-radius: 3px 3px 0 0 !important;
+  background-color: var(--identity-color) !important;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--identity-color) 60%, transparent) !important;
+}
+#pinned-tabs-container .tabbrowser-tab[usercontextid]:is([selected], [visuallyselected], [multiselected]) > .tab-stack > .tab-background {
+  background-color: var(--k-selected) !important;
+}
+
+/* --- Pinned tiles: same warm surface as the URL bar ---------------------
+   Firefox's default is a 7% white wash, which reads cool/grey on Dragon.
+   Alternative: "transparent" for borderless icons that only light up on hover. */
+#pinned-tabs-container .tabbrowser-tab:not([usercontextid], :hover, [selected], [visuallyselected], [multiselected]) > .tab-stack > .tab-background {
+  background-color: var(--k-surface) !important;
+}
+
+/* Selected pinned tile: Zen's white wash + sage accent ring. */
+#pinned-tabs-container .tabbrowser-tab:not([usercontextid]):is([selected], [visuallyselected], [multiselected]) > .tab-stack > .tab-background {
+  background-color: var(--k-selected) !important;
+  box-shadow: inset 0 0 0 1.5px var(--k-accent) !important;
+}
+/* Work tiles: the same sage ring; the faint tint marks them. */
+#pinned-tabs-container .tabbrowser-tab[usercontextid]:is([selected], [visuallyselected], [multiselected]) > .tab-stack > .tab-background {
+  box-shadow: inset 0 0 0 1.5px var(--k-accent) !important;
+}
+
+/* Bigger favicons on pinned tiles (default 16px). */
+#pinned-tabs-container :is(.tab-icon-image, .tab-throbber, .tab-icon-pending) {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* ---- Window controls ----
+   Hyprland manages windows: hide minimize/maximize/close. */
+.titlebar-buttonbox-container { display: none !important; }

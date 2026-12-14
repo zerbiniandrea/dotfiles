@@ -35,7 +35,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hyprsunset --identity")
 	hl.exec_cmd("systemctl --user start hypridle.service") -- systemd unit gives Restart=on-failure (auto-recovers crashes)
 	hl.exec_cmd("wl-clip-persist --clipboard regular")
-	hl.exec_cmd("flatpak run app.zen_browser.zen")
+	hl.exec_cmd("firefox")
 	hl.exec_cmd("discord")
 end)
 
@@ -253,7 +253,9 @@ hl.bind(mainMod .. " + G", function()
 	workspace_toggle(10)
 end)
 hl.bind(mainMod .. " + S", function()
-	if not is_running("spotify") then
+	-- also match the launcher (comm is truncated to 15 chars) so a second
+	-- press during an update doesn't start a racing spotify-launcher
+	if not is_running("'spotify(-launche)?'") then
 		hl.exec_cmd("spotify-launcher")
 		hl.dispatch(hl.dsp.focus({ workspace = 9 }))
 		return
@@ -352,7 +354,7 @@ hl.window_rule({ match = { class = "gnome-calculator" }, float = true })
 
 -- Workspace assignments
 local workspace_apps = {
-	{ ws = "1 silent", classes = { "^(app\\.zen_browser\\.zen)$" } },
+	{ ws = "1 silent", classes = { "^(firefox)$" } },
 	{ ws = "2 silent", classes = { "^(discord)$" } },
 	{ ws = "9 silent", classes = { "^(?i)spotify$", "^(org\\.gnome\\.Music)$" } },
 	{

@@ -18,6 +18,10 @@ fish_add_path ~/.cargo/bin
 set -gx PNPM_HOME ~/.local/share/pnpm
 fish_add_path $PNPM_HOME/bin
 
+# zoxide (2026-12-04): same as ~/.shell_exports
+set -gx _ZO_EXCLUDE_DIRS "$HOME:/tmp/*:$HOME/Downloads/*"
+set -gx _ZO_FZF_OPTS "--height 40% --reverse --preview 'ls --color=always -A {2..}'"
+
 # Aliases
 alias uuid 'uuidgen | tr -d "\n" | wl-copy && echo "UUID copied to clipboard: $(wl-paste)"'
 alias ds_compress '~/.config/scripts/discord-compress.sh'
@@ -28,3 +32,4 @@ alias up 'paru && flatpak update'
 direnv hook fish | source
 fzf --fish | source
 starship init fish | source
+zoxide init fish --cmd cd | source  # zoxide as cd, same as zsh (2026-12-04)
