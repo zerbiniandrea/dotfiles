@@ -5,4 +5,4 @@ OnFailure=notify-failure@%n.service
 
 [Service]
 Type=oneshot
-ExecStart=%h/.bin/backup.sh %i
+ExecStart=%h/.local/bin/backup.sh %i

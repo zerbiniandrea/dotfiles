@@ -7,9 +7,9 @@ pacman = [
 ]
 
 [files]
-track = ["~/.bin/backup.sh"]
+track = ["~/.local/bin/backup.sh"]
 
-# Unit files in units/user/: backup@.service runs ~/.bin/backup.sh <instance>,
+# Unit files in units/user/: backup@.service runs ~/.local/bin/backup.sh <instance>,
 # backup@.timer fires daily at 16:00 (catches up if off), notify-failure@ is its
 # OnFailure= desktop alert.
 [units]

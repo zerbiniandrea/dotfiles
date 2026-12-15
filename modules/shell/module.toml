@@ -7,7 +7,7 @@ pacman = [
   "bat", "btop", "fd", "fzf", "jq", "ripgrep", "direnv",
   "wl-clipboard",   # aliases pipe to wl-copy
   "fish",
-  "ffmpeg",         # discord-compress.sh
+  "ffmpeg",         # ds_compress
 ]
 
 [files]
@@ -16,6 +16,6 @@ track = [
   "~/.tmux.conf",   # colors from noctalia's tmux theme when present
   "~/.config/starship.toml", "~/.config/fastfetch",
   "~/.config/fish",
-  "~/.config/scripts",   # helpers like discord-compress.sh
+  "~/.local/bin/ds_compress", "~/.local/bin/repo-pick",   # helper commands
 ]
 generated = ["~/.config/fish/fish_variables"]   # fish writes it itself

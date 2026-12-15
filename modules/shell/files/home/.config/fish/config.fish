@@ -24,7 +24,6 @@ fish_add_path $PNPM_HOME/bin
 
 # Aliases
 alias uuid 'uuidgen | tr -d "\n" | wl-copy && echo "UUID copied to clipboard: $(wl-paste)"'
-alias ds_compress '~/.config/scripts/discord-compress.sh'
 
 alias up 'paru && flatpak update'
 

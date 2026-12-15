@@ -53,10 +53,10 @@ zle -N edit-command-line
 bindkey '^x^e' edit-command-line
 
 # Ctrl+F / rp: fuzzy-jump to a repo, cloning it from GitHub first if needed
-# (~/.config/scripts/repo-pick). Ctrl+F used to accept autosuggestions; Right arrow still does.
+# (~/.local/bin/repo-pick). Ctrl+F used to accept autosuggestions; Right arrow still does.
 rp() {
     local out dir action
-    out=$(~/.config/scripts/repo-pick --actions) || return
+    out=$(repo-pick --actions) || return
     dir=${out%%$'\n'*} action=${out##*$'\n'}
     case $action in
         edit) cd -- "$dir" && ${EDITOR:-nvim} . ;;

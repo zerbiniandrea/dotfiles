@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compress a video to fit under Discord's ~10 MB cap (video only by default).
 # Two-pass libx264 at a bitrate computed from the clip duration.
-#   usage: discord-compress.sh [-a] <input> [output]
+#   usage: ds_compress [-a] <input> [output]
 #   -a  keep audio (AAC, its bitrate comes out of the size budget)
 # Default output is <input-basename>-discord.mp4 next to the input.
 set -euo pipefail
@@ -18,7 +18,7 @@ if [[ "${1:-}" == -a ]]; then
 	shift
 fi
 
-in="${1:?usage: discord-compress.sh [-a] <input> [output]}"
+in="${1:?usage: ds_compress [-a] <input> [output]}"
 [[ -f "$in" ]] || {
 	echo "File not found: $in" >&2
 	exit 1

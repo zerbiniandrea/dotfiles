@@ -4,7 +4,7 @@ description = "Notify when the Logitech mouse battery is low (reads sysfs, no so
 pacman = ["libnotify"]   # notify-send
 
 [files]
-track = ["~/.bin/mouse-battery-check.sh"]   # unit files in units/user/
+track = ["~/.local/bin/mouse-battery-check.sh"]   # unit files in units/user/
 
 [units]
 user = ["mouse-battery-check.timer"]
