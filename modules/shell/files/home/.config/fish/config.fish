@@ -1,6 +1,9 @@
 if status is-interactive
     # Vi mode
     fish_vi_key_bindings
+    # Ctrl+F: fuzzy-jump to a repo (functions/rp.fish), same as zsh
+    bind -M insert ctrl-f 'commandline -r " rp"; commandline -f execute'
+    bind -M default ctrl-f 'commandline -r " rp"; commandline -f execute'
 
     fastfetch
 end

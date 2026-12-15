@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# repo-pick: fuzzy-jump to a repo. Local checkouts come first, the ones picked often and
+# recently on top (own history, no zoxide needed); then the
+# GitHub repos of every account below that are not cloned yet, most recently pushed first.
+# Picking one of those clones it first.
+#
+#   repo-pick              print the picked dir (Ctrl+F and `rp` in zsh/fish cd into it)
+#   repo-pick --actions    also print the action on a second line: cd or edit
+#   repo-pick --refresh    rebuild the GitHub repo cache now
+#
+# stdout carries only the path (and action); everything else goes to stderr.
+# Exit: 0 picked, 1 cancelled, 2 clone failed.
+set -uo pipefail
+
+# gh account | clone root | ssh host alias to clone through (see ~/.ssh/config).
+# A repo listed by several accounts goes to the one named like its owner, else the first.
+ACCOUNTS=(
+  "zerbiniandreaquinck|$HOME/Quinck|quinck"
+  "zerbiniandrea|$HOME/Projects|github.com"
+)
+MAX_DEPTH=3            # ~/Projects/<repo>/.git is depth 2
+CACHE_TTL=$((24 * 3600))
+RETRY_AFTER=3600       # a failing refresh (offline, logged out) must not rerun on every Ctrl+F
+HALF_LIFE_DAYS=14     # a pick counts half after two weeks
+HISTORY_KEEP=1000
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/repo-pick"
+HISTORY="${XDG_STATE_HOME:-$HOME/.local/state}/repo-pick/history.tsv"
+SELF=$(realpath "$0")
+
+log() { printf '%s\n' "$*" >&2; }
+
+age() { echo $(( $(date +%s) - $(stat -c %Y "$1" 2>/dev/null || echo 0) )); }
+
+# One "path<TAB>owner/repo" line per local repo (owner/repo empty when origin is not GitHub).
+# Repos nested in another repo (vendored, .ignored/) are skipped.
+local_repos() {
+  local roots=() hosts='github\.com' a root alias dir url key
+  for a in "${ACCOUNTS[@]}"; do
+    IFS='|' read -r _ root alias <<<"$a"
+    [[ -d $root ]] && roots+=("$root")
+    [[ $alias != github.com ]] && hosts+="|$alias"
+  done
+  {
+    for d in "$HOME"/*/; do [[ -e $d.git ]] && echo "${d%/}"; done
+    find "${roots[@]}" -mindepth 1 -maxdepth "$MAX_DEPTH" \
+      \( -name node_modules -o -name .venv -o -name target -o -name dist \) -prune \
+      -o -name .git -printf '%h\n'
+  } | sort -u | awk 'last == "" || index($0, last "/") != 1 { print; last = $0 }' |
+  while IFS= read -r dir; do
+    # git@github.com:o/r.git, git@quinck:o/r.git, https://github.com/o/r -> o/r; other hosts -> ""
+    url=$(git config -f "$dir/.git/config" --get remote.origin.url 2>/dev/null) key=
+    [[ ${url%.git} =~ ^(git@($hosts):|https://github\.com/)([^/]+/[^/]+)$ ]] && key=${BASH_REMATCH[3],,}
+    printf '%s\t%s\n' "$dir" "$key"
+  done
+}
+
+is_stale() {
+  local acct=$1
+  [[ -f $CACHE/.$acct.attempt ]] && (( $(age "$CACHE/.$acct.attempt") < RETRY_AFTER )) && return 1
+  [[ ! -f $CACHE/$acct.tsv ]] || (( $(age "$CACHE/$acct.tsv") > CACHE_TTL ))
+}
+
+# Rebuild the caches: one "owner/repo<TAB>pushed_at<TAB>description" line per repo.
+# A failed fetch keeps the old cache. If another refresh is running (the daily background
+# one), wait for it rather than return the old list: Ctrl+R must show today's repos.
+refresh() {
+  mkdir -p "$CACHE"
+  exec 9>"$CACHE/.lock"
+  flock -w 60 9 || return 1
+  local a acct
+  for a in "${ACCOUNTS[@]}"; do
+    IFS='|' read -r acct _ _ <<<"$a"
+    (
+      touch "$CACHE/.$acct.attempt"
+      token=$(gh auth token --user "$acct" 2>/dev/null) || { log "repo-pick: gh is not logged in as $acct"; exit 1; }
+      GH_TOKEN=$token gh api --paginate \
+        'user/repos?per_page=100&affiliation=owner,collaborator,organization_member' \
+        --jq '.[] | select(.archived | not)
+              | [.full_name, .pushed_at, ((.description // "") | gsub("[\\t\\n\\r]"; " "))] | @tsv' \
+        >"$CACHE/$acct.tmp" && mv "$CACHE/$acct.tmp" "$CACHE/$acct.tsv" ||
+        { rm -f "$CACHE/$acct.tmp"; log "repo-pick: $acct refresh failed, keeping the old list"; }
+    ) &
+  done
+  wait
+  exec 9>&-
+}
+
+refresh_stale_in_background() {
+  local a acct
+  for a in "${ACCOUNTS[@]}"; do
+    IFS='|' read -r acct _ _ <<<"$a"
+    # Detached with no inherited stdout: `$(repo-pick)` must not wait for it.
+    is_stale "$acct" && { setsid "$SELF" --refresh </dev/null >/dev/null 2>&1 & return; }
+  done
+}
+
+# fzf lines: kind<TAB>owner/repo<TAB>dir<TAB>display<TAB>extra
+#   L = local (extra empty), R = remote (extra = account|ssh-alias|pushed_at|description)
+list() {
+  local locals
+  locals=$(local_repos)
+  # Local: by frecency (each past pick weighs 0.5^(age/half-life)), then name.
+  awk -F'\t' -v home="$HOME" -v now="$(date +%s)" -v hl="$HALF_LIFE_DAYS" -v hist="$HISTORY" '
+    BEGIN {
+      while ((getline line < hist) > 0) {
+        split(line, h, "\t"); a = now - h[1]; if (a < 0) a = 0
+        score[h[2]] += 0.5 ^ (a / 86400 / hl)
+      }
+    }
+    {
+      shown = $1; if (index(shown, home "/") == 1) shown = "~" substr(shown, length(home) + 1)
+      printf "%.6f\t%s\tL\t%s\t%s\t\033[32m●\033[0m %s\t\n", score[$1] + 0, tolower(shown), $2, $1, shown
+    }' <<<"$locals" | LC_ALL=C sort -t$'\t' -k1,1gr -k2,2 | cut -f3-
+
+  # Remote: not cloned anywhere yet, most recently pushed first.
+  local a acct root alias files=()
+  for a in "${ACCOUNTS[@]}"; do
+    IFS='|' read -r acct root alias <<<"$a"
+    [[ -f $CACHE/$acct.tsv ]] && files+=("$acct|$root|$alias" "$CACHE/$acct.tsv")
+  done
+  ((${#files[@]})) || return 0
+  {
+    printf '%s\n' "$locals" | awk -F'\t' '$2 != "" { print "C\t" $2 }'
+    for ((i = 0; i < ${#files[@]}; i += 2)); do awk -v a="${files[i]}" '{ print "A\t" a "\t" $0 }' "${files[i+1]}"; done
+  } | awk -F'\t' -v home="$HOME" '
+    $1 == "C" { cloned[$2] = 1; next }
+    {
+      split($2, acc, "|"); repo = $3; k = tolower(repo); split(repo, own, "/")
+      if (k in cloned) next
+      # First account to list it wins, unless a later one is named like the owner.
+      if (k in seen && tolower(own[1]) != tolower(acc[1])) next
+      seen[k] = 1
+      dir = acc[2] "/" own[2]; shown = dir
+      if (index(shown, home "/") == 1) shown = "~" substr(shown, length(home) + 1)
+      line[k] = sprintf("%s\tR\t%s\t%s\t\033[34m☁\033[0m %s  \033[2m%s\033[0m\t%s|%s|%s|%s",
+        $4, repo, dir, shown, repo, acc[1], acc[3], $4, $5)
+    }
+    END { for (k in line) print line[k] }' | LC_ALL=C sort -t$'\t' -k1,1r | cut -f2-
+}
+
+preview() {
+  local kind=$1 repo=$2 dir=$3 extra=$4
+  if [[ $kind == L ]]; then
+    git -C "$dir" -c color.status=always status -sb 2>/dev/null | head -15
+    echo
+    git -C "$dir" log --color=always -8 --format='%C(yellow)%h%Creset %s %C(dim)(%cr)%Creset' 2>/dev/null
+    local readme
+    readme=$(find "$dir" -maxdepth 1 -iname 'readme*' -print -quit)
+    if [[ -n $readme ]]; then
+      echo
+      bat --color=always --style=plain --line-range=:40 "$readme" 2>/dev/null || head -40 "$readme"
+    fi
+  else
+    local acct alias pushed desc
+    IFS='|' read -r acct alias pushed desc <<<"$extra"
+    printf '\033[1m%s\033[0m\n%s\n\n' "$repo" "${desc:-(no description)}"
+    printf 'last push   %s\naccount     %s\n\nEnter clones git@%s:%s.git\ninto        %s\n' \
+      "${pushed%%T*}" "$acct" "$alias" "$repo" "$dir"
+    # README from the API, cached a day. A 404 (no README) is cached as an empty file;
+    # other failures (offline) are not, so the next preview tries again.
+    local f="$CACHE/readme/${repo//\//__}.md" err
+    if [[ ! -f $f ]] || (( $(age "$f") > CACHE_TTL )); then
+      mkdir -p "${f%/*}"
+      if err=$(GH_TOKEN=$(gh auth token --user "$acct" 2>/dev/null) \
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$repo/readme" 2>&1 >"$f.$$"); then
+        mv "$f.$$" "$f"
+      else
+        [[ $err == *"HTTP 404"* ]] && : >"$f"
+        rm -f "$f.$$"
+      fi
+    fi
+    if [[ -s $f ]]; then
+      echo
+      bat --color=always --style=plain --language=markdown --line-range=:40 "$f" 2>/dev/null || head -40 "$f"
+    fi
+  fi
+}
+
+remember() {
+  mkdir -p "${HISTORY%/*}"
+  { tail -n $((HISTORY_KEEP - 1)) "$HISTORY" 2>/dev/null; printf '%s\t%s\n' "$(date +%s)" "$1"; } >"$HISTORY.tmp" &&
+    mv "$HISTORY.tmp" "$HISTORY"
+}
+
+clone() {
+  local repo=$1 dir=$2 alias=$3
+  # Name taken by another repo (same name, other owner): use <name>-<owner>.
+  [[ -e $dir ]] && dir="$dir-${repo%%/*}"
+  [[ -e $dir ]] && { log "repo-pick: $dir already exists"; return 1; }
+  mkdir -p "${dir%/*}"
+  local tmp="${dir%/*}/.${dir##*/}.cloning-$$"
+  trap 'rm -rf "$tmp"' EXIT INT TERM
+  log "Cloning $repo into ${dir/#$HOME/\~}…"
+  git clone "git@$alias:$repo.git" "$tmp" >&2 && mv "$tmp" "$dir" || return 1
+  trap - EXIT INT TERM
+  CLONED=$dir
+}
+
+pick() {
+  local with_actions=$1
+  refresh_stale_in_background
+  local q; q=$(printf %q "$SELF")
+  local out
+  out=$(list | fzf --ansi --delimiter=$'\t' --with-nth=4 --scheme=path --tiebreak=index \
+    --prompt='repo> ' --height=60% --reverse --info=inline-right \
+    --header='● local  ☁ clone on Enter · C-o nvim · C-b GitHub · C-r refresh' \
+    --preview="$q --preview {1} {2} {3} {5}" --preview-window='right,50%,border-left' \
+    --expect=ctrl-o \
+    --bind="ctrl-b:execute-silent([ -n {2} ] && xdg-open https://github.com/{2} >/dev/null 2>&1 &)" \
+    --bind="ctrl-r:reload($q --refresh >/dev/null 2>&1; $q --list)") ||
+    return 1
+  local key choice kind repo dir extra
+  key=$(head -1 <<<"$out"); choice=$(sed -n 2p <<<"$out")
+  [[ -n $choice ]] || return 1
+  IFS=$'\t' read -r kind repo dir _ extra <<<"$choice"
+  if [[ $kind == R && ! -e $dir/.git ]]; then
+    local alias; IFS='|' read -r _ alias _ <<<"$extra"
+    clone "$repo" "$dir" "$alias" || { log "repo-pick: clone of $repo failed"; return 2; }
+    dir=$CLONED
+  fi
+  remember "$dir"
+  printf '%s\n' "$dir"
+  if [[ $with_actions == 1 ]]; then
+    [[ $key == ctrl-o ]] && echo edit || echo cd
+  fi
+}
+
+case ${1-} in
+  --refresh) refresh ;;
+  --list) list ;;
+  --preview) shift; preview "$@" ;;
+  --actions) pick 1 ;;
+  "") pick 0 ;;
+  *) log "usage: repo-pick [--actions|--refresh]"; exit 64 ;;
+esac

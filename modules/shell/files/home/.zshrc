@@ -52,6 +52,24 @@ autoload -Uz edit-command-line
 zle -N edit-command-line
 bindkey '^x^e' edit-command-line
 
+# Ctrl+F / rp: fuzzy-jump to a repo, cloning it from GitHub first if needed
+# (~/.config/scripts/repo-pick). Ctrl+F used to accept autosuggestions; Right arrow still does.
+rp() {
+    local out dir action
+    out=$(~/.config/scripts/repo-pick --actions) || return
+    dir=${out%%$'\n'*} action=${out##*$'\n'}
+    case $action in
+        edit) cd -- "$dir" && ${EDITOR:-nvim} . ;;
+        *) cd -- "$dir" ;;
+    esac
+}
+# Runs rp as a real command line (leading space: kept out of history), so nvim gets
+# a normal terminal; whatever was typed comes back afterwards.
+_rp_widget() { zle push-input; BUFFER=' rp'; zle accept-line }
+zle -N _rp_widget
+bindkey -M viins '^F' _rp_widget
+bindkey -M vicmd '^F' _rp_widget
+
 # Shell integrations
 eval "$(fzf --zsh)"
 eval "$(starship init zsh)"
