@@ -2,6 +2,7 @@
 -- MONITORS
 ----------
 hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1.25 })
+hl.monitor({ output = "desc:Dell Inc. AW2725D H9N0484", mode = "highrr", position = "auto", scale = 1.25, bitdepth = 10 })
 
 ----------
 -- PROGRAMS
@@ -386,7 +387,10 @@ hl.window_rule({ match = { workspace = "10" }, scrolling_width = 1.0, render_unf
 -- WoW / Wine resize-loop fixes
 -- suppress_event = "fullscreen" disabled: blocked WoW's own fullscreen request, so it stayed
 -- floating whenever this rule missed (title set after map). Re-add if the resize loop returns.
-hl.window_rule({ match = { title = "^(World of Warcraft)$" }, --[[ suppress_event = "fullscreen", ]] fullscreen = true })
+hl.window_rule({
+	match = { title = "^(World of Warcraft)$" }, --[[ suppress_event = "fullscreen", ]]
+	fullscreen = true,
+})
 
 -- For Noctalia Color templates (border/group colors, generated into noctalia.lua)
 -- pcall: noctalia.lua is gitignored and only exists after Noctalia renders its
