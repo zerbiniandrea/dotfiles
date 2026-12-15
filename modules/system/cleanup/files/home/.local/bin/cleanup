@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Interactive disk cleanup for what no timer handles (paccache.timer and paru's
+# CleanAfter cover the package caches). For each known spot: show its size, ask
+# y/N, and clean it with the owning tool when there is one, rm otherwise.
+# Spots under 10 MB, missing ones and ones whose tool isn't installed are skipped.
+# Add a spot: one `item` line below.
+set -uo pipefail
+
+C=${XDG_CACHE_HOME:-$HOME/.cache}
+D=${XDG_DATA_HOME:-$HOME/.local/share}
+V=$HOME/.var/app
+MIN_BYTES=$((10 * 1024 * 1024))
+
+bold=$'\e[1m' dim=$'\e[2m' yellow=$'\e[33m' green=$'\e[32m' reset=$'\e[0m'
+freed_any=0
+
+# Human size of the existing paths, or nothing if missing or under MIN_BYTES.
+sz() {
+    local p existing=()
+    for p in "$@"; do [[ -e $p ]] && existing+=("$p"); done
+    ((${#existing[@]})) || return 0
+    local bytes
+    bytes=$(du -scb "${existing[@]}" 2>/dev/null | tail -1 | cut -f1)
+    ((bytes >= MIN_BYTES)) && numfmt --to=iec --suffix=B "$bytes"
+}
+
+# item LABEL NOTE PGREP_PATTERN SIZE COMMAND
+#   PGREP_PATTERN: refuse while a matching process runs ("" = no check).
+#   SIZE: text shown; empty skips the item; "-" always shows it, without a size
+#   (for tools that can't tell what they'd free). COMMAND: eval'd on "y".
+item() {
+    local label=$1 note=$2 proc=$3 size=$4 cmd=$5 tool
+    [[ -n $size ]] || return 0
+    tool=${cmd%% *}
+    [[ $tool == sudo ]] && { tool=${cmd#sudo }; tool=${tool%% *}; }
+    command -v "$tool" >/dev/null || return 0
+
+    [[ $size == - ]] && size=""
+    printf '\n%s%s%s  %s%s%s\n' "$bold" "$label" "$reset" "$yellow" "$size" "$reset"
+    printf '  %s%s%s\n' "$dim" "$note" "$reset"
+    if [[ -n $proc ]] && pgrep -if -- "$proc" >/dev/null; then
+        printf '  skipped: close it first (%s is running)\n' "$proc"
+        return 0
+    fi
+    local answer
+    read -rp "  clean? [y/N] " answer
+    [[ $answer == [yY]* ]] || return 0
+    if eval "$cmd"; then
+        printf '  %sdone%s\n' "$green" "$reset"
+        freed_any=1
+    else
+        printf '  failed: %s\n' "$cmd"
+    fi
+}
+
+docker_reclaimable() {
+    command -v docker >/dev/null || return 0
+    docker system df --format '{{.Type}}|{{.Reclaimable}}' 2>/dev/null |
+        awk -F'|' '$2 !~ /^0B/ {sub(/ \(.*/, "", $2); printf "%s%s %s", sep, $1, $2; sep=", "}'
+}
+
+pacman_cache() {
+    command -v paccache >/dev/null || return 0
+    { paccache -dk1; paccache -duk0; } 2>/dev/null |
+        grep -o 'disk space saved: [^)]*' | awk '{print $4, $5}' | paste -sd+
+}
+
+free_space() { df -h --output=avail "$HOME" | tail -1 | tr -d ' '; }
+
+before=$(free_space)
+printf '%sFree in home: %s%s\n' "$bold" "$before" "$reset"
+
+# --- Tools with their own cleanup ---------------------------------------------
+item "Docker" "unused images, stopped containers, unused volumes and networks" "" \
+    "$(docker_reclaimable)" 'docker system prune -a --volumes -f'
+# No size: the store is hard-linked into projects, so du counts files still in use.
+item "pnpm store" "packages no project references any more" "" \
+    - 'pnpm store prune'
+item "npm cache" "downloaded tarballs; refetched on install" "" \
+    "$(sz "$HOME/.npm/_cacache")" 'npm cache clean --force'
+item "Go build cache" "compiled objects; rebuilt on next build" "" \
+    "$(sz "$C/go-build")" 'go clean -cache'
+item "Go module cache" "downloaded modules; refetched on next build" "" \
+    "$(sz "$HOME/go/pkg/mod")" 'go clean -modcache'
+item "Flatpak unused runtimes" "runtimes no installed app needs; flatpak lists them and asks again" "" \
+    - 'flatpak uninstall --unused'
+item "Pacman cache" "old package versions (paccache.timer does this weekly)" "" \
+    "$(pacman_cache)" 'sudo paccache -rk1 && sudo paccache -ruk0'
+
+# --- Plain caches -------------------------------------------------------------
+item "Spotify cache" "offline cache; set a size limit in Spotify settings to keep it small" "spotify" \
+    "$(sz "$C/spotify")" 'rm -rf "$C"/spotify/{Browser,Data,Storage}/*'
+item "Stremio stream cache" "buffered streams" "stremio" \
+    "$(sz "$V/com.stremio.Stremio/.stremio-server/stremio-cache")" \
+    'rm -rf "$V"/com.stremio.Stremio/.stremio-server/stremio-cache/*'
+item "Discord cache" "web cache; rebuilt on start" "discord" \
+    "$(sz "$HOME/.config/discord/Cache" "$HOME/.config/discord/Code Cache" "$HOME/.config/discord/GPUCache")" \
+    'rm -rf "$HOME/.config/discord/Cache" "$HOME/.config/discord/Code Cache" "$HOME/.config/discord/GPUCache"'
+item "ProtonPlus downloads" "downloaded archives; installed Proton builds stay" "protonplus" \
+    "$(sz "$V/com.vysp3r.ProtonPlus/cache/ProtonPlus")" 'rm -rf "$V"/com.vysp3r.ProtonPlus/cache/ProtonPlus'
+item "paru clone dir" "AUR build dirs; recloned when needed" "paru|makepkg" \
+    "$(sz "$C/paru/clone")" 'rm -rf "$C"/paru/clone'
+item "pnpm cache" "metadata and dlx cache" "" \
+    "$(sz "$C/pnpm")" 'rm -rf "$C"/pnpm'
+item "Gradle caches" "dependencies and build outputs; refetched on next build" "GradleDaemon" \
+    "$(sz "$HOME/.gradle/caches")" 'rm -rf "$HOME"/.gradle/caches'
+item "Playwright browsers" "reinstalled by 'playwright install'" "" \
+    "$(sz "$C/ms-playwright")" 'rm -rf "$C"/ms-playwright'
+item "pip cache" "downloaded wheels" "" \
+    "$(sz "$C/pip")" 'rm -rf "$C"/pip'
+item "Node/corepack cache" "package manager binaries; refetched on use" "" \
+    "$(sz "$C/node" "$C/node-gyp")" 'rm -rf "$C"/node "$C"/node-gyp'
+item "Thumbnails" "file manager previews; regenerated" "" \
+    "$(sz "$C/thumbnails")" 'rm -rf "$C"/thumbnails'
+item "Mesa shader cache" "compiled shaders; games stutter once while rebuilding" "" \
+    "$(sz "$C/mesa_shader_cache")" 'rm -rf "$C"/mesa_shader_cache'
+
+# --- Report only --------------------------------------------------------------
+printf '\n%sReport%s\n' "$bold" "$reset"
+orphans=$(pacman -Qdtq 2>/dev/null)
+if [[ -n $orphans ]]; then
+    printf '  orphan packages (sudo pacman -Rns $(pacman -Qdtq)):\n%s\n' "$(sed 's/^/    /' <<<"$orphans")"
+else
+    printf '  no orphan packages\n'
+fi
+if command -v pacdiff >/dev/null; then
+    pacnew=$(pacdiff -o 2>/dev/null)
+    if [[ -n $pacnew ]]; then
+        printf '  config updates to merge (sudo DIFFPROG="nvim -d" pacdiff):\n%s\n' "$(sed 's/^/    /' <<<"$pacnew")"
+    else
+        printf '  no .pacnew/.pacsave files\n'
+    fi
+fi
+
+((freed_any)) && printf '\n%sFree in home: %s -> %s%s\n' "$bold" "$before" "$(free_space)" "$reset"

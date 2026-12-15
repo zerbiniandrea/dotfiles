@@ -1,0 +1,4 @@
+description = "Interactive 'cleanup' command for caches no timer handles (Docker, pnpm, app caches)"
+
+[files]
+track = ["~/.local/bin/cleanup"]
