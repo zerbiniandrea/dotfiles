@@ -10,7 +10,7 @@ margin_ends = 0
 padding = 12
 radius_top_left = 0
 radius_top_right = 0
-scale = 0.84999999999999998
+scale = 0.85
 start = [ "control-center", "workspaces", "media" ]
 widget_spacing = 9
 
@@ -268,6 +268,6 @@ show_label = false
 [widget.workspaces]
 empty_color = "outline_variant"
 focused_color = "on_surface"
-font_scale = 1.0800000000000001
+font_scale = 1.08
 occupied_color = "on_surface_variant"
 style = "minimal"
