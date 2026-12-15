@@ -2,7 +2,13 @@
 -- MONITORS
 ----------
 hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1.25 })
-hl.monitor({ output = "desc:Dell Inc. AW2725D H9N0484", mode = "highrr", position = "auto", scale = 1.25, bitdepth = 10 })
+hl.monitor({
+	output = "desc:Dell Inc. AW2725D H9N0484",
+	mode = "highrr",
+	position = "auto",
+	scale = 1.25,
+	bitdepth = 10,
+})
 
 ----------
 -- PROGRAMS
@@ -105,6 +111,9 @@ hl.config({
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
 		focus_on_activate = false,
+		-- Keep focus on a fullscreen window: the default (2) unfullscreened WoW
+		-- whenever the Battle.net launcher on the same workspace grabbed focus.
+		on_focus_under_fullscreen = 0,
 		bell_sound = "none",
 	},
 
@@ -121,7 +130,6 @@ hl.config({
 ----------
 -- ANIMATIONS
 ----------
--- Explicit values pin behavior across upgrades; defaults drift
 hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("easeInOutCubic", { type = "bezier", points = { { 0.65, 0.05 }, { 0.36, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
@@ -224,7 +232,7 @@ end)
 -- App launchers
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 
 -- System triggers
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("noctalia msg notification-dnd-toggle"))
@@ -319,7 +327,7 @@ for i = 1, 5 do
 end
 
 -- Suppress self-maximizing apps
-hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
+--hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 
 hl.window_rule({ match = { class = "^(discord)$" }, render_unfocused = true })
 
@@ -379,18 +387,11 @@ for _, group in ipairs(workspace_apps) do
 	end
 end
 
-hl.window_rule({ match = { class = "^(Waydroid)$" }, fullscreen = true })
-
 -- Workspace 10 (games): single-column layout, keep rendering when unfocused
 hl.window_rule({ match = { workspace = "10" }, scrolling_width = 1.0, render_unfocused = true })
 
 -- WoW / Wine resize-loop fixes
--- suppress_event = "fullscreen" disabled: blocked WoW's own fullscreen request, so it stayed
--- floating whenever this rule missed (title set after map). Re-add if the resize loop returns.
-hl.window_rule({
-	match = { title = "^(World of Warcraft)$" }, --[[ suppress_event = "fullscreen", ]]
-	fullscreen = true,
-})
+hl.window_rule({ match = { title = "^(World of Warcraft)$" }, suppress_event = "fullscreen", fullscreen = true })
 
 -- For Noctalia Color templates (border/group colors, generated into noctalia.lua)
 -- pcall: noctalia.lua is gitignored and only exists after Noctalia renders its
