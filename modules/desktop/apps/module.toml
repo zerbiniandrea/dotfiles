@@ -4,9 +4,10 @@ description = "Everyday apps, with their configs where they have one"
 pacman = [
   "kitty", "ttf-jetbrains-mono-nerd",   # terminal; font_family in kitty.conf
   "rofi",                               # launcher and pickers
-  "nautilus", "ffmpegthumbnailer",      # file manager (hyprland's fileManager), video thumbnails
+  "ffmpegthumbnailer",                  # video thumbnails
   "mpv",                                # video
   "imv",                                # images
+  "gnome-calculator",                   # calculator
   "keepassxc", "gocryptfs",             # passwords, encryption by hand
   "fuse2",                              # AppImages
   "discord", "spotify-launcher",        # autostarted by hyprland.lua

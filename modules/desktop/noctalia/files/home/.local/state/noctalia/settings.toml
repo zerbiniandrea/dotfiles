@@ -135,9 +135,12 @@ telemetry_enabled = true
 
     [shell.launcher]
     categories = false
-    compact = true
+    layout = "simple"
 
         [shell.launcher.providers.emoji]
+        global = true
+
+        [shell.launcher.providers.panels]
         global = false
 
     [shell.panel]

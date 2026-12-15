@@ -1,0 +1,14 @@
+description = "File manager and file picker"
+# colors.toml is rendered by noctalia
+
+[packages]
+pacman = ["luciole", "ffmpeg", "ffmpegthumbnailer", "xdg-desktop-portal"]
+
+[files]
+track = [
+  "~/.config/luciole/settings.toml",
+  "~/.config/xdg-desktop-portal/hyprland-portals.conf",
+]
+
+[steps]
+session = "xdg-mime default dev.noctalia.luciole.desktop inode/directory"

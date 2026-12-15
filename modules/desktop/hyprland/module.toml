@@ -1,7 +1,7 @@
 description = "The desktop: compositor, lock/idle, binds, and what makes apps look right on it"
 # hyprland.lua loads noctalia's Lua module and its rendered files.
 requires = ["noctalia"]
-# Binds also launch kitty, rofi, nautilus, discord, spotify (the apps module):
+# Binds also launch kitty, rofi, discord, spotify (the apps module) and luciole:
 # without them the bind just does nothing.
 
 [packages]
@@ -16,7 +16,7 @@ pacman = [
   # otherwise asks which package should provide ttf-font (default: gnu-free-fonts).
   "noto-fonts", "noto-fonts-cjk", "noto-fonts-emoji", "noto-fonts-extra",
   # GTK/Qt apps on Wayland
-  "xdg-desktop-portal-gtk",   # dark mode + GTK file picker; explicit so it never depends on nautilus
+  "xdg-desktop-portal-gtk",   # dark mode for GTK apps
   "qt5-wayland", "qt6-wayland",
   "xorg-xrdb",                # .Xresources Xft.dpi for XWayland apps (Steam/Spotify scaling)
 ]

@@ -1,0 +1,22 @@
+schema_version = 1
+
+[browser]
+always_show_tab_bar = false
+chooser_hidden_last = true
+compact_menus = false
+directories_first = true
+grid_icon_size = 96
+group_by = "none"
+hidden_last = true
+remember_recent = false
+show_hidden = true
+show_network = false
+show_permanent_deletion = true
+show_preview = false
+show_recent = false
+show_sidebar = true
+sidebar_width = 222
+sort_by = "name"
+sort_descending = false
+thumbnail_policy = "all"
+view_mode = "grid"

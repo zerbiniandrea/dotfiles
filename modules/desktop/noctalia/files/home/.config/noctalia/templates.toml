@@ -12,3 +12,7 @@ post_hook = "bash ~/.config/noctalia/hooks/sddm.sh"
 [theme.templates.user.rofi]
 input_path = "templates/rofi.rasi"
 output_path = "$XDG_CONFIG_HOME/rofi/theme.rasi"
+
+[theme.templates.user.luciole]
+input_path = "templates/luciole-colors.toml"
+output_path = "$XDG_CONFIG_HOME/luciole/colors.toml"
