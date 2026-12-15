@@ -12,6 +12,9 @@ pacman = [
   "fuse2",                              # AppImages
   "discord", "spotify-launcher",        # autostarted by hyprland.lua
 ]
+# Flatpak, not pacman: native gnome-music pulls in localsearch, which indexes all of ~ at login;
+# the flatpak bundles its own indexer limited to ~/Music.
+flatpak = ["org.gnome.Music"]
 
 [files]
 track = [

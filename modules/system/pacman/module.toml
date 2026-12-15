@@ -1,11 +1,12 @@
 description = "pacman/makepkg tweaks"
 
 [packages]
-pacman = ["pacman-contrib"]   # pacdiff, paccache
+pacman = ["pacman-contrib"]   # pacdiff, paccache (+ paccache.timer)
 
 [files]
 # No -debug split packages for AUR builds: wasted space and build time.
-track = ["/etc/makepkg.conf.d/nodebug.conf"]
+# paru.conf: CleanAfter keeps the AUR build cache from growing.
+track = ["/etc/makepkg.conf.d/nodebug.conf", "~/.config/paru/paru.conf"]
 
 [steps]
 # One-line edits to a package-owned file, done with sed so pacman's own changes
@@ -19,3 +20,7 @@ if grep -q '^#\\[multilib\\]$' /etc/pacman.conf; then
     sudo pacman -Sy
 fi
 """
+
+[units]
+# Weekly package cache cleanup (keep rules in the paccache.service drop-in).
+system = ["paccache.timer"]
