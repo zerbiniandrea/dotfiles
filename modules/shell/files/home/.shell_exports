@@ -11,8 +11,3 @@ export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin
 
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME/bin:$PATH"
-
-
-# zoxide (2026-12-04): keep temp/download dirs out of the ranking; preview folders in cdi
-export _ZO_EXCLUDE_DIRS="$HOME:/tmp/*:$HOME/Downloads/*"
-export _ZO_FZF_OPTS="--height 40% --reverse --preview 'ls --color=always -A {2..}'"

@@ -7,7 +7,7 @@ pacman = [
   "nautilus", "ffmpegthumbnailer",      # file manager (hyprland's fileManager), video thumbnails
   "mpv",                                # video
   "imv",                                # images
-  "keepassxc", "age", "gocryptfs",      # passwords, encryption by hand
+  "keepassxc", "gocryptfs",             # passwords, encryption by hand
   "fuse2",                              # AppImages
   "discord", "spotify-launcher",        # autostarted by hyprland.lua
 ]

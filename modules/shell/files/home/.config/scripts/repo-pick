@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # repo-pick: fuzzy-jump to a repo. Local checkouts come first, the ones picked often and
-# recently on top (own history, no zoxide needed); then the
+# recently on top (own history); then the
 # GitHub repos of every account below that are not cloned yet, most recently pushed first.
 # Picking one of those clones it first.
 #

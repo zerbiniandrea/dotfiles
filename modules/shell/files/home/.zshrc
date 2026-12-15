@@ -73,13 +73,10 @@ bindkey -M vicmd '^F' _rp_widget
 # Shell integrations
 eval "$(fzf --zsh)"
 eval "$(starship init zsh)"
-# zoxide as cd: "cd foo" jumps to best-ranked match when ./foo does not exist (2026-12-04)
-eval "$(zoxide init zsh --cmd cd)"
 
 # Autosuggestion: history first, completion as fallback for stale paths
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 
 KEYTIMEOUT=1
 
-[ -f ~/Quinck/secure-sharing/quinck-secure.zsh ] && source ~/Quinck/secure-sharing/quinck-secure.zsh
 export PATH="$PATH:/home/zerbi/.local/bin"

@@ -5,7 +5,6 @@ description = "Terminal environment: zsh (fish as an alternative), prompt, tmux,
 pacman = [
   "zsh", "zsh-completions", "starship", "fastfetch", "tmux",
   "bat", "btop", "fd", "fzf", "jq", "ripgrep", "direnv",
-  "zoxide",         # cd replacement (--cmd cd in .zshrc / config.fish)
   "wl-clipboard",   # aliases pipe to wl-copy
   "fish",
   "ffmpeg",         # discord-compress.sh
