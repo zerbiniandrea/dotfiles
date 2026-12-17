@@ -339,20 +339,16 @@ hl.window_rule({ match = { class = "^(hyprland-share-picker)$" }, float = true, 
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, float = true, size = { 360, 700 } })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Steam Settings)$" }, float = true })
 
--- Battle.net (non-Steam shortcut): Wine/CEF popups map at tiny sizes (e.g. 184x80).
--- Titled floats only, so the untitled 128x16 helper window is left alone.
-hl.window_rule({
-	match = { class = "^(steam_app_2324268097)$", title = ".+", float = true },
-	min_size = { 900, 650 },
-	center = true,
-})
--- Secondary windows like "Battle.net - Chats and Groups" map tiled; float them instead
-hl.window_rule({
-	match = { class = "^(steam_app_2324268097)$", title = "^(Battle\\.net - .+)$" },
-	float = true,
-	size = { 1000, 700 },
-	center = true,
-})
+-- Battle.net + WoW (non-Steam shortcut). See also misc.on_focus_under_fullscreen.
+local bnet = "^(steam_app_2324268097)$"
+-- Wine/CEF popups map tiny (e.g. 184x80); titled floats only, so the untitled helper is left alone
+hl.window_rule({ match = { class = bnet, title = ".+", float = true }, min_size = { 900, 650 }, center = true })
+-- The loading splash can request maximize and undo it in a loop (flashing)
+hl.window_rule({ match = { class = bnet, title = "^(Battle\\.net Login)$" }, suppress_event = "maximize fullscreen" })
+-- Secondary windows like "Battle.net - Chats and Groups" map tiled; float them
+hl.window_rule({ match = { class = bnet, title = "^(Battle\\.net - .+)$" }, float = true, size = { 1000, 700 }, center = true })
+-- WoW resize loop: own the fullscreen state instead of following the game's requests
+hl.window_rule({ match = { class = bnet, title = "^(World of Warcraft)$" }, suppress_event = "fullscreen", fullscreen = true })
 
 -- VSCode floating popups
 hl.window_rule({ match = { class = "^(Code|code)$", float = true }, center = true })
@@ -389,9 +385,6 @@ end
 
 -- Workspace 10 (games): single-column layout, keep rendering when unfocused
 hl.window_rule({ match = { workspace = "10" }, scrolling_width = 1.0, render_unfocused = true })
-
--- WoW / Wine resize-loop fixes
-hl.window_rule({ match = { title = "^(World of Warcraft)$" }, suppress_event = "fullscreen", fullscreen = true })
 
 -- For Noctalia Color templates (border/group colors, generated into noctalia.lua)
 -- pcall: noctalia.lua is gitignored and only exists after Noctalia renders its
