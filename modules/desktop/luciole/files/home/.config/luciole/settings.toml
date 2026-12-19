@@ -15,6 +15,7 @@ show_permanent_deletion = true
 show_preview = false
 show_recent = false
 show_sidebar = true
+show_view_switch = false
 sidebar_width = 222
 sort_by = "name"
 sort_descending = false
