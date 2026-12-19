@@ -4,6 +4,7 @@ config_version = 20
 enable_sounds = false
 
 [bar.default]
+thickness = 36
 end = [ "recorder", "keyboard_layout", "input_volume", "volume", "notifications" ]
 font_scale = 1.1499999817460775
 margin_ends = 0
